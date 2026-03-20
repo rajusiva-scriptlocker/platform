@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScriptLocker - Register</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #0f0f1a; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: #1a1a2e; padding: 40px; border-radius: 12px; width: 400px; box-shadow: 0 0 30px rgba(100,100,255,0.2); }
+        h2 { text-align: center; margin-bottom: 24px; color: #7c7cff; }
+        .step { display: none; }
+        .step.active { display: block; }
+        label { display: block; margin-bottom: 6px; color: #aaa; font-size: 14px; }
+        input, select { width: 100%; padding: 10px; margin-bottom: 16px; border-radius: 8px; border: 1px solid #333; background: #0f0f1a; color: white; font-size: 14px; }
+        button { width: 100%; padding: 12px; background: #7c7cff; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px; }
+        button:hover { background: #5a5aff; }
+        .role-box { display: flex; gap: 12px; margin-bottom: 16px; }
+        .role-option { flex: 1; padding: 16px; border: 2px solid #333; border-radius: 8px; text-align: center; cursor: pointer; }
+        .role-option.selected { border-color: #7c7cff; background: #2a2a4a; }
+        .progress { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: #333; }
+        .dot.active { background: #7c7cff; }
+        .msg { text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
+        .msg.success { background: #1a4a1a; color: #4caf50; display: block; }
+        .msg.error { background: #4a1a1a; color: #f44336; display: block; }
+        .mfa-option { display: flex; align-items: center; gap: 12px; padding: 14px; border: 2px solid #333; border-radius: 8px; margin-bottom: 12px; cursor: pointer; }
+        .mfa-option.selected { border-color: #7c7cff; background: #2a2a4a; }
+        .mfa-option span { font-size: 24px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🔒 ScriptLocker</h2>
+
+    <div class="progress">
+        <div class="dot active" id="d1"></div>
+        <div class="dot" id="d2"></div>
+        <div class="dot" id="d3"></div>
+        <div class="dot" id="d4"></div>
+        <div class="dot" id="d5"></div>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <!-- Step 1: Role Selection -->
+    <div class="step active" id="step1">
+        <h3 style="margin-bottom:16px;">Select Your Role</h3>
+        <div class="role-box">
+            <div class="role-option" id="writerBtn" onclick="selectRole('Writer')">
+                ✍️<br>Writer
+            </div>
+            <div class="role-option" id="buyerBtn" onclick="selectRole('Buyer')">
+                🎬<br>Buyer
+            </div>
+        </div>
+        <button onclick="nextStep(2)">Continue</button>
+    </div>
+
+    <!-- Step 2: Basic Details -->
+    <div class="step" id="step2">
+        <h3 style="margin-bottom:16px;">Basic Details</h3>
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Enter your full name">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="Enter your email">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Create password">
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Confirm password">
+        <label>Phone Number</label>
+        <input type="tel" id="phone" placeholder="Enter phone number">
+        <button onclick="nextStep(3)">Next</button>
+    </div>
+
+    <!-- Step 3: Verification -->
+    <div class="step" id="step3">
+        <h3 style="margin-bottom:16px;">Identity Verification</h3>
+        <div id="writerVerify">
+            <label>Employee ID</label>
+            <input type="text" placeholder="Enter employee ID">
+            <label>Company Name</label>
+            <input type="text" placeholder="Enter company name">
+            <label>Upload ID Card</label>
+            <input type="file" accept="image/*,.pdf">
+        </div>
+        <div id="buyerVerify" style="display:none">
+            <label>Organization Name</label>
+            <input type="text" placeholder="Enter organization name">
+            <label>Official Email Domain</label>
+            <input type="text" placeholder="e.g. @company.com">
+            <label>Upload Business License</label>
+            <input type="file" accept="image/*,.pdf">
+        </div>
+        <button onclick="nextStep(4)">Submit for Verification</button>
+    </div>
+
+    <!-- Step 4: OTP Verification -->
+    <div class="step" id="step4">
+        <h3 style="margin-bottom:16px;">Email Verification</h3>
+        <p style="color:#aaa; margin-bottom:16px; font-size:14px;">Enter the OTP sent to your email</p>
+        <label>OTP Code</label>
+        <input type="text" id="otp" placeholder="Enter 6-digit OTP" maxlength="6">
+        <button onclick="nextStep(5)">Verify OTP</button>
+    </div>
+
+    <!-- Step 5: MFA Setup -->
+    <div class="step" id="step5">
+        <h3 style="margin-bottom:16px;">Setup MFA</h3>
+        <p style="color:#aaa; margin-bottom:16px; font-size:14px;">Choose your Multi-Factor Authentication method</p>
+
+        <div class="mfa-option selected" id="mfa1" onclick="selectMFA('mfa1')">
+            <span>📧</span>
+            <div>
+                <div style="font-weight:bold;">Email OTP</div>
+                <div style="color:#aaa; font-size:12px;">Receive OTP on your email</div>
+            </div>
+        </div>
+
+        <div class="mfa-option" id="mfa2" onclick="selectMFA('mfa2')">
+            <span>📱</span>
+            <div>
+                <div style="font-weight:bold;">SMS OTP</div>
+                <div style="color:#aaa; font-size:12px;">Receive OTP on your phone</div>
+            </div>
+        </div>
+
+        <div class="mfa-option" id="mfa3" onclick="selectMFA('mfa3')">
+            <span>🔐</span>
+            <div>
+                <div style="font-weight:bold;">Authenticator App</div>
+                <div style="color:#aaa; font-size:12px;">Use Google/Microsoft Authenticator</div>
+            </div>
+        </div>
+
+        <button onclick="completeRegistration()" style="margin-top:8px;">Activate MFA & Complete</button>
+    </div>
+
+    <!-- Step 6: Success -->
+    <div class="step" id="step6">
+        <div style="text-align:center; padding:20px;">
+            <div style="font-size:60px; margin-bottom:16px;">🎉</div>
+            <h3 style="color:#4caf50; margin-bottom:12px;">Registration Complete!</h3>
+            <p style="color:#aaa; margin-bottom:24px;">Your account is pending verification. You will be notified via email.</p>
+            <button onclick="window.location.href='login.html'">Go to Login</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let selectedRole = '';
+    let currentStep = 1;
+
+    function selectRole(role) {
+        selectedRole = role;
+        document.getElementById('writerBtn').classList.remove('selected');
+        document.getElementById('buyerBtn').classList.remove('selected');
+        if (role === 'Writer') {
+            document.getElementById('writerBtn').classList.add('selected');
+        } else {
+            document.getElementById('buyerBtn').classList.add('selected');
+        }
+    }
+
+    function selectMFA(id) {
+        document.querySelectorAll('.mfa-option').forEach(m => m.classList.remove('selected'));
+        document.getElementById(id).classList.add('selected');
+    }
+
+    function nextStep(step) {
+        if (step === 2 && !selectedRole) {
+            showMsg('Please select a role!', 'error');
+            return;
+        }
+        if (step === 3) {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            if (!name || !email || !password) {
+                showMsg('Please fill all fields!', 'error');
+                return;
+            }
+            if (password !== confirm) {
+                showMsg('Passwords do not match!', 'error');
+                return;
+            }
+            if (selectedRole === 'Buyer') {
+                document.getElementById('writerVerify').style.display = 'none';
+                document.getElementById('buyerVerify').style.display = 'block';
+            }
+        }
+        document.getElementById('step' + currentStep).classList.remove('active');
+        document.getElementById('step' + step).classList.add('active');
+        for (let i = 1; i <= 5; i++) {
+            document.getElementById('d' + i).classList.remove('active');
+        }
+        if (step <= 5) document.getElementById('d' + step).classList.add('active');
+        currentStep = step;
+        hideMsg();
+    }
+
+    function completeRegistration() {
+        document.getElementById('step5').classList.remove('active');
+        document.getElementById('step6').classList.add('active');
+        document.querySelectorAll('.dot').forEach(d => d.style.background = '#4caf50');
+    }
+
+    function showMsg(text, type) {
+        const msg = document.getElementById('msg');
+        msg.textContent = text;
+        msg.className = 'msg ' + type;
+    }
+
+    function hideMsg() {
+        document.getElementById('msg').className = 'msg';
+    }
+</script>
+</body>
+</html>
