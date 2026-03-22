@@ -11,7 +11,6 @@ users = []
 def home():
     return "ScriptLocker API is running! 🚀"
 
-
 # REGISTER API
 @app.route('/register', methods=['POST'])
 def register():
